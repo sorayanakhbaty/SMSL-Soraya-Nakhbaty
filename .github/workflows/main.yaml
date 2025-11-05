@@ -1,0 +1,50 @@
+# Nama workflow Anda
+name: Automatic Data Preprocessing
+
+# Trigger: Workflow ini akan berjalan setiap kali ada push ke branch 'main'
+on:
+  push:
+    branches:
+      - main # Ganti ini jika nama branch utama Anda bukan 'main' (misal: 'master')
+
+jobs:
+  preprocess-data:
+    # Server virtual yang akan digunakan (Ubuntu versi terbaru)
+    runs-on: ubuntu-latest
+
+    steps:
+    # Langkah 1: Mengunduh (checkout) kode dari repository Anda
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    # Langkah 2: Menyiapkan lingkungan Python
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    # Langkah 3: Install semua library dari requirements.txt
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    # Langkah 4: Jalankan skrip preprocessing
+    # Path input dan output disesuaikan dengan file Anda
+    - name: Run preprocessing script
+      run: |
+        python preprocessing/automate_Soraya_Nakhbaty.py \
+          --input "healthcare_dataset_stroke_data/healthcare-dataset-stroke-data.csv" \
+          --output "preprocessing/cleaned/healthcare-dataset-stroke-data_cleaned.csv"
+
+    # Langkah 5: Commit dan push data bersih yang baru ke repository
+    # Ini memenuhi syarat "mengembalikan sebuah dataset terbaru"
+    - name: Commit and push processed data
+      uses: stefanzweifel/git-auto-commit-action@v4
+      with:
+        commit_message: "CI: Auto-update preprocessed data"
+        # Path file output yang akan di-commit
+        file_pattern: "preprocessing/cleaned/healthcare-dataset-stroke-data_cleaned.csv"
+        commit_user_name: "GitHub Actions Bot"
+        commit_user_email: "actions@github.com"
+        commit_author: "GitHub Actions Bot <actions@github.com>"
